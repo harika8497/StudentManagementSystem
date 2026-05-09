@@ -10,7 +10,8 @@ const bodyParser = require('body-parser');
 const db         = require('./db');
 const multer     = require('multer');  // ← NEW: handles file uploads
 const path       = require('path');    // ← NEW: handles file paths
-const fs         = require('fs');      // ← NEW: handles folder creation
+const fs         = require('fs');
+const bcrypt = require('bcryptjs');     // ← NEW: handles folder creation
 
 const app  = express();
 const PORT = 3000;
@@ -60,21 +61,75 @@ const upload = multer({
 // ═══════════════════════════════════════════
 
 // POST /login — login for all 3 roles
+ 
 app.post('/login', (req, res) => {
   const { username, password } = req.body;
-  const sql = 'SELECT * FROM users WHERE username = ? AND password = ?';
-  db.query(sql, [username, password], (err, result) => {
-    if (err) return res.status(500).json({ error: err.message });
-    if (result.length === 0) return res.status(401).json({ message: 'Invalid username or password' });
-    const user = result[0];
-    res.json({
-      message : '✅ Login successful!',
-      id      : user.id,
-      username: user.username,
-      role    : user.role
-    });
-  });
+
+  // check fields exist
+  if (!username || !password) {
+    return res.status(400).json({ message: '❌ Enter username and password!' });
+  }
+
+  // search by username ONLY — not password
+  db.query(
+    'SELECT * FROM users WHERE username = ?',
+    [username],
+    (err, result) => {
+      if (err) {
+        return res.status(500).json({ error: err.message });
+      }
+
+      // user not found
+      if (result.length === 0) {
+        return res.status(401).json({ message: '❌ Invalid username or password' });
+      }
+
+      const user = result[0];
+
+      // compare entered password with hashed password in DB
+      bcrypt.compare(password, user.password, (err2, isMatch) => {
+        if (err2) {
+          return res.status(500).json({ error: err2.message });
+        }
+
+        // wrong password
+        if (!isMatch) {
+          return res.status(401).json({ message: '❌ Invalid username or password' });
+        }
+
+        // if student role → get their student table id
+        if (user.role === 'student') {
+          db.query(
+            'SELECT id FROM students WHERE user_id = ?',
+            [user.id],
+            (err3, stuResult) => {
+              if (err3) {
+                return res.status(500).json({ error: err3.message });
+              }
+              return res.json({
+                message    : '✅ Login successful!',
+                id         : user.id,
+                username   : user.username,
+                role       : user.role,
+                student_id : stuResult[0] ? stuResult[0].id : null
+              });
+            }
+          );
+        } else {
+          // admin or faculty
+          return res.json({
+            message    : '✅ Login successful!',
+            id         : user.id,
+            username   : user.username,
+            role       : user.role,
+            student_id : null
+          });
+        }
+      });
+    }
+  );
 });
+
 
 // ═══════════════════════════════════════════
 // DASHBOARD STATS

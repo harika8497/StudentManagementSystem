@@ -14,49 +14,65 @@
   <aside class="sidebar">
     <div class="logo">⚡ SMS Portal</div>
 
-    <div class="nav-section">Main</div>
+    <!-- ADMIN ONLY nav items -->
+    <div class="nav-section admin-only">Main</div>
     <div class="nav-item active" onclick="showPage('dashboard', this)">
       <span class="nav-icon">🏠</span> Dashboard
     </div>
 
-    <!-- Admin + Faculty -->
-    <div class="nav-item role-admin role-faculty" onclick="showPage('students', this)">
+    <!-- Admin + Faculty see students -->
+    <div class="nav-item admin-only faculty-only" onclick="showPage('students', this)">
       <span class="nav-icon">👥</span> Students
     </div>
 
     <!-- Admin only -->
-    <div class="nav-item role-admin" onclick="showPage('departments', this)">
+    <div class="nav-item admin-only" onclick="showPage('departments', this)">
       <span class="nav-icon">🏫</span> Departments
     </div>
 
-    <div class="nav-section">Academic</div>
+    <!-- Faculty only sections -->
+    <div class="nav-section faculty-only" style="display:none">Academic</div>
 
-    <!-- Admin + Faculty -->
-    <div class="nav-item role-admin role-faculty" onclick="showPage('attendance', this)">
+    <!-- ONLY Faculty marks attendance -->
+    <div class="nav-item faculty-only" onclick="showPage('attendance', this)" style="display:none">
       <span class="nav-icon">📅</span> Attendance
     </div>
 
-    <!-- Admin + Faculty -->
-    <div class="nav-item role-admin role-faculty" onclick="showPage('marks', this)">
+    <!-- ONLY Faculty enters marks -->
+    <div class="nav-item faculty-only" onclick="showPage('marks', this)" style="display:none">
       <span class="nav-icon">📝</span> Marks
     </div>
 
-    <!-- Leave — all roles -->
-    <div class="nav-item" onclick="showPage('leave', this)" id="nav-leave">
-      <span class="nav-icon">🟡</span> Leave
+    <!-- Admin only subjects -->
+    <div class="nav-item admin-only" onclick="showPage('subjects', this)">
+      <span class="nav-icon">📚</span> Subjects
+    </div>
+
+    <!-- Leave — Admin + Faculty only -->
+    <div class="nav-item admin-faculty-only" onclick="showPage('leave', this)">
+      <span class="nav-icon">🟡</span> Leave Requests
       <span class="nav-badge" id="leave-badge" style="display:none">0</span>
     </div>
 
-    <div class="nav-section">Finance</div>
-
-    <!-- Admin: manage fees | Student: view own fees -->
-    <div class="nav-item" onclick="showPage('fees', this)">
+    <!-- Admin only fees -->
+    <div class="nav-section admin-only">Finance</div>
+    <div class="nav-item admin-only" onclick="showPage('fees', this)">
       <span class="nav-icon">💰</span> Fees
     </div>
 
-    <!-- Student own data -->
-    <div class="nav-item role-student" onclick="showPage('mydata', this)">
-      <span class="nav-icon">👤</span> My Profile
+    <!-- Student only nav -->
+    <div class="nav-section student-only" style="display:none">My Academic</div>
+    <div class="nav-item student-only" onclick="showPage('myattendance', this)" style="display:none">
+      <span class="nav-icon">📅</span> My Attendance
+    </div>
+    <div class="nav-item student-only" onclick="showPage('mymarks', this)" style="display:none">
+      <span class="nav-icon">📝</span> My Marks
+    </div>
+    <div class="nav-item student-only" onclick="showPage('myfees', this)" style="display:none">
+      <span class="nav-icon">💰</span> My Fees
+    </div>
+    <div class="nav-item student-only" onclick="showPage('myleave', this)" style="display:none">
+      <span class="nav-icon">🟡</span> My Leave
     </div>
 
     <div class="sidebar-footer">
@@ -67,6 +83,12 @@
           <div class="user-role" id="user-role">—</div>
         </div>
       </div>
+      <button class="btn-logout"
+        style="background:rgba(108,99,255,0.1);border-color:rgba(108,99,255,0.2);
+               color:#a89fff;margin-bottom:6px"
+        onclick="showPage('changepassword', null)">
+        🔒 Change Password
+      </button>
       <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
   </aside>
@@ -83,7 +105,7 @@
         <div class="page-sub" id="dash-welcome">Welcome back!</div>
       </div>
 
-      <!-- Admin/Faculty stats -->
+      <!-- Admin + Faculty stats -->
       <div id="admin-stats">
         <div class="stats-grid">
           <div class="stat-card">
@@ -102,6 +124,17 @@
             <div class="stat-label">Faculty</div>
             <div class="stat-value amber" id="stat-faculty">—</div>
           </div>
+        </div>
+        <div class="table-wrap" id="recent-table">
+          <div class="table-header"><h3>Recent Students</h3></div>
+          <table>
+            <thead><tr>
+              <th>Name</th><th>Roll No</th><th>Department</th><th>Status</th>
+            </tr></thead>
+            <tbody id="recent-tbody">
+              <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -126,31 +159,19 @@
           </div>
         </div>
       </div>
-
-      <!-- Recent students table (Admin/Faculty) -->
-      <div class="table-wrap" id="recent-table">
-        <div class="table-header"><h3>Recent Students</h3></div>
-        <table>
-          <thead><tr>
-            <th>Name</th><th>Roll No</th><th>Department</th><th>Status</th>
-          </tr></thead>
-          <tbody id="recent-tbody">
-            <tr><td colspan="4" class="empty-state">Loading...</td></tr>
-          </tbody>
-        </table>
-      </div>
     </div>
 
-    <!-- ── STUDENTS PAGE ── -->
+    <!-- ── STUDENTS PAGE (Admin + Faculty view) ── -->
     <div class="page" id="page-students">
       <div class="page-header">
         <div class="page-title">Students</div>
         <div class="page-sub">Manage all student records</div>
       </div>
 
-      <!-- Add Student Form (Admin only) -->
+      <!-- Add Student Form — Admin ONLY -->
       <div class="form-card" id="student-form-card">
-        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem" id="student-form-title">Add New Student</h3>
+        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem"
+          id="student-form-title">Add New Student</h3>
         <input type="hidden" id="edit-student-id"/>
         <div class="form-grid">
           <div class="form-group">
@@ -187,20 +208,22 @@
         </div>
       </div>
 
-      <!-- Students Table -->
       <div class="table-wrap">
         <div class="table-header">
           <h3>All Students</h3>
           <div class="table-actions">
             <div class="search-box">
               <span>🔍</span>
-              <input type="text" id="student-search" placeholder="Search..." oninput="searchStudents()"/>
+              <input type="text" id="student-search"
+                placeholder="Search..." oninput="searchStudents()"/>
             </div>
           </div>
         </div>
         <table>
           <thead><tr>
-            <th>Name</th><th>Roll No</th><th>Department</th><th>Email</th><th>Phone</th><th>Status</th><th id="student-action-th">Actions</th>
+            <th>Name</th><th>Roll No</th><th>Department</th>
+            <th>Email</th><th>Phone</th><th>Status</th>
+            <th id="student-action-th">Actions</th>
           </tr></thead>
           <tbody id="students-tbody">
             <tr><td colspan="7" class="empty-state">Loading...</td></tr>
@@ -209,15 +232,15 @@
       </div>
     </div>
 
-    <!-- ── DEPARTMENTS PAGE ── -->
+    <!-- ── DEPARTMENTS PAGE (Admin only) ── -->
     <div class="page" id="page-departments">
       <div class="page-header">
         <div class="page-title">Departments</div>
         <div class="page-sub">Manage college departments</div>
       </div>
-
       <div class="form-card">
-        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem" id="dept-form-title">Add Department</h3>
+        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem"
+          id="dept-form-title">Add Department</h3>
         <input type="hidden" id="edit-dept-id"/>
         <div class="form-grid">
           <div class="form-group">
@@ -234,7 +257,6 @@
           <button class="btn btn-danger" onclick="resetDeptForm()">Clear</button>
         </div>
       </div>
-
       <div class="table-wrap">
         <div class="table-header"><h3>All Departments</h3></div>
         <table>
@@ -246,16 +268,56 @@
       </div>
     </div>
 
-    <!-- ── ATTENDANCE PAGE ── -->
+    <!-- ── SUBJECTS PAGE (Admin only) ── -->
+    <div class="page" id="page-subjects">
+      <div class="page-header">
+        <div class="page-title">Subjects</div>
+        <div class="page-sub">Manage subjects for each department</div>
+      </div>
+      <div class="form-card">
+        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem">
+          Add Subject</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Subject Name</label>
+            <input type="text" id="sub-name" placeholder="e.g. Data Structures"/>
+          </div>
+          <div class="form-group">
+            <label>Department</label>
+            <select id="sub-dept"><option value="">Select Department</option></select>
+          </div>
+          <div class="form-group">
+            <label>Credits</label>
+            <input type="number" id="sub-credits" value="3" min="1" max="5"/>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="submitSubject()">Add Subject</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><h3>All Subjects</h3></div>
+        <table>
+          <thead><tr>
+            <th>Subject Name</th><th>Department</th><th>Credits</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="subjects-tbody">
+            <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ATTENDANCE PAGE (Faculty ONLY) ── -->
     <div class="page" id="page-attendance">
       <div class="page-header">
-        <div class="page-title">Attendance</div>
-        <div class="page-sub">Mark and view daily attendance</div>
+        <div class="page-title">Mark Attendance</div>
+        <div class="page-sub">Mark daily attendance for your students</div>
       </div>
 
-      <!-- Mark attendance (Admin/Faculty) -->
-      <div class="form-card" id="mark-att-card">
-        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem">Mark Attendance</h3>
+      <div class="form-card">
+        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem">
+          Select Date & Department</h3>
         <div class="att-controls">
           <div class="form-group">
             <label>Date</label>
@@ -265,75 +327,54 @@
             <label>Department</label>
             <select id="att-dept"><option value="">Select Department</option></select>
           </div>
-          <button class="btn btn-primary" onclick="loadAttendanceList()" style="align-self:flex-end">Load Students</button>
+          <button class="btn btn-primary"
+            onclick="loadAttendanceList()" style="align-self:flex-end">
+            Load Students
+          </button>
         </div>
+
         <div id="att-list-wrap" style="display:none">
           <table style="width:100%;margin-bottom:1rem">
             <thead><tr>
-              <th style="padding:8px;text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase">Roll No</th>
-              <th style="padding:8px;text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase">Name</th>
-              <th style="padding:8px;text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase">Status</th>
+              <th style="padding:8px;text-align:left;font-size:11px;
+                color:var(--muted);text-transform:uppercase">Roll No</th>
+              <th style="padding:8px;text-align:left;font-size:11px;
+                color:var(--muted);text-transform:uppercase">Name</th>
+              <th style="padding:8px;text-align:left;font-size:11px;
+                color:var(--muted);text-transform:uppercase">Status</th>
             </tr></thead>
             <tbody id="att-list-tbody"></tbody>
           </table>
-          <button class="btn btn-primary" onclick="submitAttendance()">Submit Attendance</button>
-        </div>
-      </div>
-
-      <!-- View student attendance -->
-      <div class="form-card">
-        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem">View Student Attendance</h3>
-        <div class="att-controls">
-          <div class="form-group">
-            <label>Select Student</label>
-            <select id="view-att-student"><option value="">Select Student</option></select>
-          </div>
-          <button class="btn btn-primary" onclick="viewStudentAttendance()" style="align-self:flex-end">View</button>
-        </div>
-        <div id="att-report" style="display:none">
-          <div class="att-percent-wrap">
-            <div class="att-percent-card">
-              <div class="att-percent-value" id="att-pct">0%</div>
-              <div class="att-percent-label">Attendance %</div>
-            </div>
-            <div class="att-percent-card">
-              <div class="att-percent-value purple" id="att-pct-leave">0%</div>
-              <div class="att-percent-label">With Leave %</div>
-            </div>
-          </div>
-          <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1rem">
-            <div class="stat-card"><div class="stat-label">Present</div><div class="stat-value teal" id="att-present">0</div></div>
-            <div class="stat-card"><div class="stat-label">Absent</div><div class="stat-value pink" id="att-absent">0</div></div>
-            <div class="stat-card"><div class="stat-label">Leave</div><div class="stat-value amber" id="att-leave-count">0</div></div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Date</th><th>Status</th></tr></thead>
-              <tbody id="att-records-tbody"></tbody>
-            </table>
-          </div>
+          <button class="btn btn-primary" onclick="submitAttendance()">
+            Submit Attendance
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- ── MARKS PAGE ── -->
+    <!-- ── MARKS PAGE (Faculty ONLY) ── -->
     <div class="page" id="page-marks">
       <div class="page-header">
         <div class="page-title">Marks</div>
-        <div class="page-sub">Enter and view subject wise marks</div>
+        <div class="page-sub">Enter and edit student marks</div>
       </div>
 
-      <!-- Enter marks form (Admin/Faculty) -->
-      <div class="form-card" id="marks-form-card">
-        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem">Enter Marks</h3>
+      <!-- Enter / Edit Marks -->
+      <div class="form-card">
+        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem">
+          Enter / Edit Marks</h3>
         <div class="form-grid">
           <div class="form-group">
             <label>Student</label>
-            <select id="m-student"><option value="">Select Student</option></select>
+            <select id="m-student" onchange="loadExistingMarks()">
+              <option value="">Select Student</option>
+            </select>
           </div>
           <div class="form-group">
             <label>Subject</label>
-            <select id="m-subject"><option value="">Select Subject</option></select>
+            <select id="m-subject" onchange="loadExistingMarks()">
+              <option value="">Select Subject</option>
+            </select>
           </div>
           <div class="form-group">
             <label>Internal Marks (out of 50)</label>
@@ -344,104 +385,77 @@
             <input type="number" id="m-external" min="0" max="50" placeholder="0-50"/>
           </div>
         </div>
+        <!-- shows existing marks if already entered -->
+        <div id="existing-marks-info" style="display:none;margin-bottom:1rem;
+          background:rgba(255,179,71,0.08);border:1px solid rgba(255,179,71,0.2);
+          border-radius:8px;padding:10px 14px;font-size:13px;color:#ffb347">
+          ⚠️ Marks already entered — saving will UPDATE existing marks
+        </div>
         <div class="form-actions">
           <button class="btn btn-primary" onclick="submitMarks()">Save Marks</button>
+          <button class="btn btn-danger" onclick="clearMarksForm()">Clear</button>
         </div>
       </div>
 
       <!-- View marks by subject -->
       <div class="form-card">
-        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem">View Marks by Subject</h3>
+        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem">
+          View Marks by Subject</h3>
         <div class="att-controls">
           <div class="form-group">
             <label>Select Subject</label>
-            <select id="view-marks-subject"><option value="">Select Subject</option></select>
+            <select id="view-marks-subject">
+              <option value="">Select Subject</option>
+            </select>
           </div>
-          <button class="btn btn-primary" onclick="viewMarksBySubject()" style="align-self:flex-end">View</button>
+          <button class="btn btn-primary"
+            onclick="viewMarksBySubject()" style="align-self:flex-end">View</button>
         </div>
       </div>
 
       <div class="table-wrap" id="marks-table-wrap" style="display:none">
-        <div class="table-header"><h3 id="marks-table-title">Marks</h3></div>
+        <div class="table-header">
+          <h3 id="marks-table-title">Marks</h3>
+        </div>
         <table>
           <thead><tr>
-            <th>Roll No</th><th>Name</th><th>Internal</th><th>External</th><th>Total</th><th>Grade</th>
+            <th>Roll No</th><th>Name</th><th>Internal</th>
+            <th>External</th><th>Total</th><th>Grade</th><th>Action</th>
           </tr></thead>
           <tbody id="marks-tbody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- ── LEAVE PAGE ── -->
+    <!-- ── LEAVE PAGE (Admin + Faculty) ── -->
     <div class="page" id="page-leave">
       <div class="page-header">
-        <div class="page-title">Leave Management</div>
-        <div class="page-sub">Apply and manage leave requests</div>
+        <div class="page-title">Leave Requests</div>
+        <div class="page-sub">View and approve or reject student leave requests</div>
       </div>
 
-      <!-- Student: Apply for leave -->
-      <div class="form-card" id="apply-leave-card">
-        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem">Apply for Leave</h3>
-
-        <!-- UPDATED: added category + file upload -->
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Leave Category</label>
-            <select id="l-category" onchange="showProofHint()">
-              <option value="">Select Category</option>
-              <option value="Medical">🏥 Medical Leave</option>
-              <option value="Sports">🏆 Sports / Tournament</option>
-              <option value="Academic Event">📚 Academic Event</option>
-              <option value="Extra Curricular">🎭 Extra Curricular</option>
-              <option value="Emergency">🚨 Emergency</option>
-              <option value="Other">📋 Other</option>
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>All Leave Requests</h3>
+          <!-- filter by status -->
+          <div class="table-actions">
+            <select id="leave-filter"
+              onchange="filterLeave()"
+              style="background:rgba(255,255,255,0.05);border:1px solid var(--border);
+                border-radius:8px;padding:6px 12px;color:var(--text);font-size:13px;
+                font-family:'DM Sans',sans-serif;outline:none">
+              <option value="all">All Requests</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
             </select>
           </div>
-          <div class="form-group">
-            <label>From Date</label>
-            <input type="date" id="l-from"/>
-          </div>
-          <div class="form-group">
-            <label>To Date</label>
-            <input type="date" id="l-to"/>
-          </div>
-          <div class="form-group full">
-            <label>Reason</label>
-            <textarea id="l-reason" placeholder="Explain your reason for leave..."></textarea>
-          </div>
-
-          <!-- proof hint box — changes based on category selected -->
-          <div class="form-group full" id="proof-hint-box" style="display:none">
-            <div style="background:rgba(255,179,71,0.08);border:1px solid rgba(255,179,71,0.25);border-radius:10px;padding:12px 16px;font-size:13px;color:#ffb347">
-              📎 <strong>Required Document:</strong>
-              <span id="proof-hint-text"></span>
-            </div>
-          </div>
-
-          <!-- file upload field -->
-          <div class="form-group full">
-            <label>Attach Proof Document (PDF / JPG / PNG — Max 5MB)</label>
-            <div style="background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.2);border-radius:10px;padding:1rem;text-align:center;cursor:pointer" onclick="document.getElementById('l-proof').click()">
-              <div style="font-size:24px;margin-bottom:6px">📎</div>
-              <div style="font-size:13px;color:var(--muted)" id="file-label">Click to attach proof document</div>
-              <div style="font-size:11px;color:rgba(240,240,255,0.3);margin-top:4px">Medical certificate, Registration form, Event letter etc.</div>
-            </div>
-            <input type="file" id="l-proof" accept=".pdf,.jpg,.jpeg,.png"
-                   style="display:none" onchange="updateFileLabel()"/>
-          </div>
-
         </div>
-        <div class="form-actions">
-          <button class="btn btn-primary" onclick="applyLeave()">Submit Request</button>
-        </div>
-      </div>
-
-      <!-- All leave requests table -->
-      <div class="table-wrap">
-        <div class="table-header"><h3>Leave Requests</h3></div>
         <table>
           <thead><tr>
-            <th>Student</th><th>Roll No</th><th>Category</th><th>From</th><th>To</th><th>Reason</th><th>Proof</th><th>Status</th><th id="leave-action-th">Actions</th>
+            <th>Student</th><th>Roll No</th><th>Category</th>
+            <th>From</th><th>To</th><th>Reason</th>
+            <th>Proof</th><th>Status</th><th>Actions</th>
           </tr></thead>
           <tbody id="leave-tbody">
             <tr><td colspan="9" class="empty-state">Loading...</td></tr>
@@ -450,16 +464,16 @@
       </div>
     </div>
 
-    <!-- ── FEES PAGE ── -->
+    <!-- ── FEES PAGE (Admin ONLY) ── -->
     <div class="page" id="page-fees">
       <div class="page-header">
         <div class="page-title">Fee Management</div>
         <div class="page-sub">Track and manage student fees</div>
       </div>
 
-      <!-- Admin: Add/update fee -->
-      <div class="form-card" id="fees-form-card">
-        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem" id="fees-form-title">Add Fee Record</h3>
+      <div class="form-card">
+        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem"
+          id="fees-form-title">Add Fee Record</h3>
         <input type="hidden" id="edit-fee-id"/>
         <div class="form-grid">
           <div class="form-group">
@@ -485,12 +499,13 @@
         </div>
       </div>
 
-      <!-- Fees Table -->
       <div class="table-wrap">
-        <div class="table-header"><h3>Fee Records</h3></div>
+        <div class="table-header"><h3>All Fee Records</h3></div>
         <table>
           <thead><tr>
-            <th>Student</th><th>Roll No</th><th>Total (₹)</th><th>Paid (₹)</th><th>Balance (₹)</th><th>Due Date</th><th>Status</th><th id="fee-action-th">Actions</th>
+            <th>Student</th><th>Roll No</th><th>Total (₹)</th>
+            <th>Paid (₹)</th><th>Balance (₹)</th><th>Due Date</th>
+            <th>Status</th><th>Actions</th>
           </tr></thead>
           <tbody id="fees-tbody">
             <tr><td colspan="8" class="empty-state">Loading...</td></tr>
@@ -499,48 +514,232 @@
       </div>
     </div>
 
-    <!-- ── MY PROFILE PAGE (Student) ── -->
-    <div class="page" id="page-mydata">
+    <!-- ── MY ATTENDANCE (Student ONLY) ── -->
+    <div class="page" id="page-myattendance">
       <div class="page-header">
-        <div class="page-title">My Profile</div>
-        <div class="page-sub">Your academic details</div>
+        <div class="page-title">My Attendance</div>
+        <div class="page-sub">Your attendance records</div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:2rem">
-        <div class="gpa-card">
-          <div class="gpa-value" id="profile-gpa">0.00</div>
-          <div class="gpa-label">My GPA</div>
+      <div class="att-percent-wrap">
+        <div class="att-percent-card">
+          <div class="att-percent-value" id="my-att-pct">0%</div>
+          <div class="att-percent-label">Attendance %</div>
         </div>
-        <div class="gpa-card" style="background:linear-gradient(135deg,rgba(0,212,170,0.15),rgba(108,99,255,0.08));border-color:rgba(0,212,170,0.25)">
-          <div class="gpa-value" style="font-size:36px" id="profile-att">0%</div>
-          <div class="gpa-label">Attendance</div>
+        <div class="att-percent-card">
+          <div class="att-percent-value purple" id="my-att-pct-leave">0%</div>
+          <div class="att-percent-label">With Leave %</div>
         </div>
       </div>
 
-      <!-- My marks -->
-      <div class="table-wrap" style="margin-bottom:2rem">
-        <div class="table-header"><h3>My Marks</h3></div>
-        <table>
-          <thead><tr><th>Subject</th><th>Internal</th><th>External</th><th>Total</th><th>Grade</th></tr></thead>
-          <tbody id="my-marks-tbody"><tr><td colspan="5" class="empty-state">Loading...</td></tr></tbody>
-        </table>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.5rem">
+        <div class="stat-card">
+          <div class="stat-label">Present</div>
+          <div class="stat-value teal" id="my-present">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Absent</div>
+          <div class="stat-value pink" id="my-absent">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Leave</div>
+          <div class="stat-value amber" id="my-leave-count">0</div>
+        </div>
       </div>
 
-      <!-- My attendance records -->
       <div class="table-wrap">
-        <div class="table-header"><h3>My Attendance</h3></div>
+        <div class="table-header"><h3>Attendance Records</h3></div>
         <table>
           <thead><tr><th>Date</th><th>Status</th></tr></thead>
-          <tbody id="my-att-tbody"><tr><td colspan="2" class="empty-state">Loading...</td></tr></tbody>
+          <tbody id="my-att-tbody">
+            <tr><td colspan="2" class="empty-state">Loading...</td></tr>
+          </tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- ── MY MARKS (Student ONLY) ── -->
+    <div class="page" id="page-mymarks">
+      <div class="page-header">
+        <div class="page-title">My Marks</div>
+        <div class="page-sub">Your subject wise marks and GPA</div>
+      </div>
+
+      <div class="gpa-card" style="margin-bottom:1.5rem">
+        <div class="gpa-value" id="my-gpa-value">0.00</div>
+        <div class="gpa-label">My GPA</div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-header"><h3>Subject Wise Marks</h3></div>
+        <table>
+          <thead><tr>
+            <th>Subject</th><th>Internal</th>
+            <th>External</th><th>Total</th><th>Grade</th>
+          </tr></thead>
+          <tbody id="my-marks-tbody">
+            <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── MY FEES (Student ONLY) ── -->
+    <div class="page" id="page-myfees">
+      <div class="page-header">
+        <div class="page-title">My Fees</div>
+        <div class="page-sub">Your fee payment status</div>
+      </div>
+
+      <div id="my-fee-card"
+        style="background:var(--surface);border:1px solid var(--border);
+          border-radius:16px;padding:1.8rem;backdrop-filter:blur(10px)">
+        <div class="stats-grid" style="grid-template-columns:repeat(2,1fr)">
+          <div class="stat-card">
+            <div class="stat-label">Total Fee</div>
+            <div class="stat-value white" id="fee-total-amt">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Paid Amount</div>
+            <div class="stat-value teal" id="fee-paid-amt">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Balance Due</div>
+            <div class="stat-value pink" id="fee-balance-amt">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Due Date</div>
+            <div class="stat-value amber" id="fee-due-date">—</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;text-align:center">
+          <span id="fee-status-badge" class="badge" style="font-size:14px;padding:6px 20px">
+            —
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MY LEAVE (Student ONLY) ── -->
+    <div class="page" id="page-myleave">
+      <div class="page-header">
+        <div class="page-title">My Leave</div>
+        <div class="page-sub">Apply for leave and check status</div>
+      </div>
+
+      <!-- Apply leave form -->
+      <div class="form-card" style="margin-bottom:2rem">
+        <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:1.2rem">
+          Apply for Leave</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Leave Category</label>
+            <select id="l-category" onchange="showProofHint()">
+              <option value="">Select Category</option>
+              <option value="Medical">🏥 Medical Leave</option>
+              <option value="Sports">🏆 Sports / Tournament</option>
+              <option value="Academic Event">📚 Academic Event</option>
+              <option value="Extra Curricular">🎭 Extra Curricular</option>
+              <option value="Emergency">🚨 Emergency</option>
+              <option value="Other">📋 Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>From Date</label>
+            <input type="date" id="l-from"/>
+          </div>
+          <div class="form-group">
+            <label>To Date</label>
+            <input type="date" id="l-to"/>
+          </div>
+          <div class="form-group full">
+            <label>Reason</label>
+            <textarea id="l-reason" placeholder="Explain your reason..."></textarea>
+          </div>
+
+          <!-- proof hint -->
+          <div class="form-group full" id="proof-hint-box" style="display:none">
+            <div style="background:rgba(255,179,71,0.08);border:1px solid rgba(255,179,71,0.25);
+              border-radius:10px;padding:12px 16px;font-size:13px;color:#ffb347">
+              📎 <strong>Required Document:</strong>
+              <span id="proof-hint-text"></span>
+            </div>
+          </div>
+
+          <!-- file upload -->
+          <div class="form-group full">
+            <label>Attach Proof (PDF / JPG / PNG — Max 5MB)</label>
+            <div style="background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.2);
+              border-radius:10px;padding:1rem;text-align:center;cursor:pointer"
+              onclick="document.getElementById('l-proof').click()">
+              <div style="font-size:24px;margin-bottom:6px">📎</div>
+              <div style="font-size:13px;color:var(--muted)" id="file-label">
+                Click to attach proof document
+              </div>
+              <div style="font-size:11px;color:rgba(240,240,255,0.3);margin-top:4px">
+                Medical certificate, Registration form, Event letter etc.
+              </div>
+            </div>
+            <input type="file" id="l-proof" accept=".pdf,.jpg,.jpeg,.png"
+              style="display:none" onchange="updateFileLabel()"/>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="applyLeave()">Submit Request</button>
+        </div>
+      </div>
+
+      <!-- My leave requests table -->
+      <div class="table-wrap">
+        <div class="table-header"><h3>My Leave Requests</h3></div>
+        <table>
+          <thead><tr>
+            <th>Category</th><th>From</th><th>To</th>
+            <th>Reason</th><th>Proof</th><th>Status</th>
+          </tr></thead>
+          <tbody id="my-leave-tbody">
+            <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── CHANGE PASSWORD ── -->
+    <div class="page" id="page-changepassword">
+      <div class="page-header">
+        <div class="page-title">Change Password</div>
+        <div class="page-sub">Update your login password securely</div>
+      </div>
+      <div class="form-card" style="max-width:460px">
+        <div style="background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.2);
+          border-radius:10px;padding:12px 16px;margin-bottom:1.2rem;font-size:13px;color:#a89fff">
+          🔒 Password Rules:<br/>
+          <span style="color:var(--muted)">
+            • Minimum 6 characters<br/>
+            • Cannot be same as old password
+          </span>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem">
+          <label>Old Password</label>
+          <input type="password" id="cp-old" placeholder="Enter current password"/>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem">
+          <label>New Password</label>
+          <input type="password" id="cp-new" placeholder="Min 6 characters"/>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem">
+          <label>Confirm New Password</label>
+          <input type="password" id="cp-confirm" placeholder="Re-enter new password"/>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+        </div>
       </div>
     </div>
 
   </main>
 
-  <!-- TOAST -->
   <div class="toast" id="toast"></div>
-
   <script src="app.js"></script>
 </body>
 </html>
